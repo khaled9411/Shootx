@@ -360,7 +360,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 4774413224271666732}
+  - {fileID: 589497556692134395}
   m_Father: {fileID: 4000001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0}
@@ -381,11 +381,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AimFireJoystick
   inputReader: {fileID: 11400000, guid: d94455c26146db442b8d188b37cf45f9, type: 2}
-  backgroundRect: {fileID: 4774413224271666732}
-  handleRect: {fileID: 1623577185380240453}
+  backgroundRect: {fileID: 589497556692134395}
+  handleRect: {fileID: 2731260736533185837}
   armedIndicatorRect: {fileID: 402001}
-  handleImage: {fileID: 424694373016277781}
-  backgroundImage: {fileID: 2714323588348174027}
+  handleImage: {fileID: 472881212209565223}
+  backgroundImage: {fileID: 5649327656676363796}
   armedIndicatorImage: {fileID: 402003}
   armingThreshold: 0.9
   disarmThreshold: 0.75
@@ -426,7 +426,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 4774413224271666732}
+  m_Father: {fileID: 589497556692134395}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
@@ -1071,7 +1071,7 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 400, y: 600}
   m_Pivot: {x: 1, y: 0}
---- !u!1 &2569322665305722174
+--- !u!1 &4749209148308091718
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1079,9 +1079,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1623577185380240453}
-  - component: {fileID: 8882634233062639406}
-  - component: {fileID: 424694373016277781}
+  - component: {fileID: 2731260736533185837}
+  - component: {fileID: 4846407038125786347}
+  - component: {fileID: 472881212209565223}
   m_Layer: 0
   m_Name: JoystickHandle
   m_TagString: Untagged
@@ -1089,40 +1089,40 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!224 &1623577185380240453
+--- !u!224 &2731260736533185837
 RectTransform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2569322665305722174}
+  m_GameObject: {fileID: 4749209148308091718}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 4774413224271666732}
+  m_Father: {fileID: 589497556692134395}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 105, y: 105}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &8882634233062639406
+--- !u!222 &4846407038125786347
 CanvasRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2569322665305722174}
+  m_GameObject: {fileID: 4749209148308091718}
   m_CullTransparentMesh: 1
---- !u!114 &424694373016277781
+--- !u!114 &472881212209565223
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2569322665305722174}
+  m_GameObject: {fileID: 4749209148308091718}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
@@ -1146,7 +1146,7 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!1 &5482452208321455699
+--- !u!1 &6846007198297050601
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1154,9 +1154,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 4774413224271666732}
-  - component: {fileID: 8358422600338622915}
-  - component: {fileID: 2714323588348174027}
+  - component: {fileID: 589497556692134395}
+  - component: {fileID: 6805946985052747419}
+  - component: {fileID: 5649327656676363796}
   m_Layer: 0
   m_Name: JoystickBackground
   m_TagString: Untagged
@@ -1164,20 +1164,20 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!224 &4774413224271666732
+--- !u!224 &589497556692134395
 RectTransform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5482452208321455699}
+  m_GameObject: {fileID: 6846007198297050601}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 402001}
-  - {fileID: 1623577185380240453}
+  - {fileID: 2731260736533185837}
   m_Father: {fileID: 400001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -1185,21 +1185,21 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &8358422600338622915
+--- !u!222 &6805946985052747419
 CanvasRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5482452208321455699}
+  m_GameObject: {fileID: 6846007198297050601}
   m_CullTransparentMesh: 1
---- !u!114 &2714323588348174027
+--- !u!114 &5649327656676363796
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5482452208321455699}
+  m_GameObject: {fileID: 6846007198297050601}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
