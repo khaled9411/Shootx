@@ -91,6 +91,7 @@ namespace Shootx.Store
         private Tween _feedbackTween;
         private float _timerTick = 0f;
         private bool _isAdLoading = false;
+        private Coroutine _adModalWatchdogCoroutine = null;
 
         // ===================================================================
         #endregion
@@ -142,20 +143,32 @@ namespace Shootx.Store
         private void OnDisable()
         {
             _isAdLoading = false;
+            _adModalWatchdogCoroutine = null;
             ShowLoading(false);
             StopAllCoroutines();
         }
 
         private void HandleAdOpened()
         {
-            // Dismiss loading indicator as soon as the full-screen ad covers the screen
+            // Cancel load watchdog as soon as the full-screen ad opens so it doesn't fire behind the ad
+            StopAdModalWatchdog();
             ShowLoading(false);
         }
 
         private void HandleAdClosed()
         {
+            StopAdModalWatchdog();
             _isAdLoading = false;
             ShowLoading(false);
+        }
+
+        private void StopAdModalWatchdog()
+        {
+            if (_adModalWatchdogCoroutine != null)
+            {
+                StopCoroutine(_adModalWatchdogCoroutine);
+                _adModalWatchdogCoroutine = null;
+            }
         }
 
         private void Update()
@@ -503,10 +516,12 @@ namespace Shootx.Store
             ShowLoading(true, "Loading rewarded video ad...");
             SetFeedback("Preparing ad presentation...");
 
-            StartCoroutine(AdModalWatchdogCoroutine(15f));
+            StopAdModalWatchdog();
+            _adModalWatchdogCoroutine = StartCoroutine(AdModalWatchdogCoroutine(15f));
 
             accessMgr.RequestRewardedAdAccess(success =>
             {
+                StopAdModalWatchdog();
                 _isAdLoading = false;
                 ShowLoading(false);
                 if (success)
@@ -524,6 +539,7 @@ namespace Shootx.Store
         private System.Collections.IEnumerator AdModalWatchdogCoroutine(float timeoutSeconds)
         {
             yield return new WaitForSecondsRealtime(timeoutSeconds);
+            _adModalWatchdogCoroutine = null;
             if (_isAdLoading)
             {
                 Debug.LogWarning($"[MultiplayerAccessModal] Ad loading watchdog expired after {timeoutSeconds}s. Releasing loading UI.");

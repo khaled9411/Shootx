@@ -66,6 +66,9 @@ public class WinLosePauseUI : MonoBehaviour
     #region Private State
 
     private int _currentMoney = 0;
+    private bool _doubleMoneyClaimed = false;
+    private bool _nextLevelTransitionPending = false;
+    private ReloadScene _deferredNextReloadTarget;
     private bool _isPaused = false;
     private Tween _moneyCountTween;
     private Tween _shineTween;
@@ -142,7 +145,23 @@ public class WinLosePauseUI : MonoBehaviour
 
     private void BindButtons()
     {
-        if (nextButton) nextButton.onClick.AddListener(OnNextClicked);
+        if (nextButton)
+        {
+            // Defer any persistent ReloadScene.ReloadCurrentScene listener so an eligible
+            // interstitial finishes cleanly BEFORE the next level scene reloads.
+            int persistentCount = nextButton.onClick.GetPersistentEventCount();
+            for (int i = 0; i < persistentCount; i++)
+            {
+                if (nextButton.onClick.GetPersistentMethodName(i) == "ReloadCurrentScene" &&
+                    nextButton.onClick.GetPersistentTarget(i) is ReloadScene reloadTarget)
+                {
+                    _deferredNextReloadTarget = reloadTarget;
+                    nextButton.onClick.SetPersistentListenerState(i, UnityEngine.Events.UnityEventCallState.Off);
+                }
+            }
+
+            nextButton.onClick.AddListener(OnNextClicked);
+        }
         if (doubleMoneyButton) doubleMoneyButton.onClick.AddListener(OnDoubleClicked);
         //if (retryButton) retryButton.onClick.AddListener(OnRetryClicked);
         if (skipLevelButton) skipLevelButton.onClick.AddListener(OnSkipLevelClicked);
@@ -169,6 +188,10 @@ public class WinLosePauseUI : MonoBehaviour
     public void ShowWin(int earnedMoney)
     {
         _currentMoney = earnedMoney;
+        _doubleMoneyClaimed = false;
+        _nextLevelTransitionPending = false;
+        if (doubleMoneyButton) doubleMoneyButton.interactable = true;
+        if (nextButton) nextButton.interactable = true;
         if (GameDataManager.Instance != null && earnedMoney > 0) { GameDataManager.Instance.ClaimLevelReward(GameDataManager.Instance.CurrentLevel, earnedMoney); }
 
         HideInstant(winPanel);
@@ -573,16 +596,49 @@ public class WinLosePauseUI : MonoBehaviour
 
     private void OnNextClicked()
     {
+        if (_nextLevelTransitionPending) return;
+        _nextLevelTransitionPending = true;
+        if (nextButton) nextButton.interactable = false;
+
         AnimateButtonPress(_nextButtonRT, () =>
-            HideWin(() => OnNextLevel?.Invoke()));
+            HideWin(() =>
+            {
+                Action finishTransition = () =>
+                {
+                    OnNextLevel?.Invoke();
+                    if (_deferredNextReloadTarget != null)
+                    {
+                        _deferredNextReloadTarget.ReloadCurrentScene();
+                    }
+                };
+
+                if (GameAdManager.Instance != null)
+                {
+                    GameAdManager.Instance.TryShowInterstitialAtNaturalBreak(
+                        InterstitialBreakType.LevelComplete,
+                        finishTransition);
+                }
+                else
+                {
+                    finishTransition();
+                }
+            }));
     }
 
     private void OnDoubleClicked()
     {
+        if (_doubleMoneyClaimed) return;
         if (doubleMoneyButton) doubleMoneyButton.interactable = false;
 
         AnimateButtonPress(_doubleButtonRT, () =>
         {
+            if (GameAdManager.Instance == null)
+            {
+                Debug.LogWarning("[WinLosePauseUI] GameAdManager unavailable – cannot show rewarded ad.");
+                if (doubleMoneyButton) doubleMoneyButton.interactable = true;
+                return;
+            }
+
             GameAdManager.Instance.ShowRewardedAd(watched =>
             {
                 if (watched)
@@ -593,7 +649,7 @@ public class WinLosePauseUI : MonoBehaviour
                 else
                 {
                     Debug.Log("[WinLosePauseUI] Ad not completed – no double.");
-                    if (doubleMoneyButton) doubleMoneyButton.interactable = true;
+                    if (!_doubleMoneyClaimed && doubleMoneyButton) doubleMoneyButton.interactable = true;
                 }
             });
         });
@@ -601,8 +657,11 @@ public class WinLosePauseUI : MonoBehaviour
 
     public void ConfirmDoubleMoney()
     {
+        if (_doubleMoneyClaimed) return;
+        _doubleMoneyClaimed = true;
+
         int doubled = _currentMoney * 2;
-        GameDataManager.Instance.AddSoftCurrency(_currentMoney);
+        GameDataManager.Instance?.AddSoftCurrency(_currentMoney);
         StartMoneyCount(_currentMoney, doubled);
         _currentMoney = doubled;
 
@@ -625,6 +684,13 @@ public class WinLosePauseUI : MonoBehaviour
             if (skipLevelPauseButton) skipLevelPauseButton.interactable = false;
             AnimateButtonPress(_skipLevelPauseRT, () =>
             {
+                if (GameAdManager.Instance == null)
+                {
+                    Debug.LogWarning("[WinLosePauseUI] GameAdManager unavailable – cannot show rewarded ad.");
+                    if (skipLevelPauseButton) skipLevelPauseButton.interactable = true;
+                    return;
+                }
+
                 GameAdManager.Instance.ShowRewardedAd(watched =>
                 {
                     if (watched) { ResumeGame(); OnSkipLevel?.Invoke(); }
@@ -641,6 +707,13 @@ public class WinLosePauseUI : MonoBehaviour
             if (skipLevelButton) skipLevelButton.interactable = false;
             AnimateButtonPress(_skipLevelButtonRT, () =>
             {
+                if (GameAdManager.Instance == null)
+                {
+                    Debug.LogWarning("[WinLosePauseUI] GameAdManager unavailable – cannot show rewarded ad.");
+                    if (skipLevelButton) skipLevelButton.interactable = true;
+                    return;
+                }
+
                 GameAdManager.Instance.ShowRewardedAd(watched =>
                 {
                     if (watched) HideLose(() => OnSkipLevel?.Invoke());

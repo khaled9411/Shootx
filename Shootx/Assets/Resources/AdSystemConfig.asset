@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c3e9a1f4b2d48e6a5019c8d3e2f1a01, type: 3}
+  m_Name: AdSystemConfig
+  m_EditorClassIdentifier: Assembly-CSharp::AdSystemConfig
+  androidBannerId: ca-app-pub-8291738977037870/1235947238
+  androidInterstitialId: ca-app-pub-8291738977037870/5833667794
+  androidRewardedId: ca-app-pub-8291738977037870/9932310465
+  iosBannerId: 
+  iosInterstitialId: 
+  iosRewardedId: 
+  allowSharedAdUnitIdsFallbackOnIOS: 0
+  useTestAdsInEditor: 1
+  useTestAdsInDevelopmentBuilds: 1
+  forceTestAdsInAllBuilds: 0
+  testDeviceIds: []
+  initialSessionGraceSeconds: 180
+  minSecondsBetweenInterstitials: 180
+  minLevelsCompletedBetweenInterstitials: 3
+  maxInterstitialsPerSession: 5
+  cooldownAfterRewardedAdSeconds: 30
+  allowInterstitialOnLevelComplete: 1
+  allowInterstitialOnLevelFail: 1
+  allowInterstitialsDuringGameplay: 0
+  allowInterstitialsInMultiplayer: 0
+  allowInterstitialsOnLaunch: 0
+  allowInterstitialsOnMenuNavigation: 1
+  allowInterstitialsOnRestart: 1
+  enableBanners: 0
+  allowBannersDuringGameplay: 0
+  allowBannersInMultiplayer: 0
+  enableRewardedAds: 1
+  preloadRewardedAdOnStart: 1
+  rewardedLoadTimeoutSeconds: 10
+  rewardedShowSafetyTimeoutSeconds: 120
+  smartPreloadInterstitials: 1
+  preloadInterstitialLevelsRemainingThreshold: 1
+  initialRetryDelaySeconds: 5
+  maxRetryDelaySeconds: 120
+  retryBackoffMultiplier: 2
+  maxConsecutiveLoadRetries: 5
+  enforceChildDirectedTreatment: 1
+  enforceUnderAgeOfConsent: 0
+  maxAdContentRating: 0
+  disablePersonalizedAds: 1
+  disablePublisherFirstPartyId: 1
+  pauseIOSAppOnBackground: 1
+  muteAudioDuringFullScreenAds: 1
+  pauseTimeScaleDuringSinglePlayerAds: 1
+  restrictedSceneNames:
+  - Auth
+  - MainMultiplayer
+  - MultiplayerMenu
+  - MultiplayerLobby
+  enableVerboseLogs: 1
