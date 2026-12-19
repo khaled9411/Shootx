@@ -33,8 +33,10 @@ public class GameAdManager : MonoBehaviour
     [SerializeField] private string rewardedIdIOS = "";
 
     [Header("=== Legacy Interstitial Settings (Superseded by AdSystemConfig) ===")]
+#pragma warning disable 0414
     [SerializeField] private float autoInterstitialInterval = 180f;
     [SerializeField] private bool startAutoInterstitialOnStart = false;
+#pragma warning restore 0414
 
     [Header("=== Centralized Configuration ===")]
     [Tooltip("Optional explicit reference. If unset, loads Resources/AdSystemConfig.asset automatically.")]
@@ -179,7 +181,7 @@ public class GameAdManager : MonoBehaviour
     {
         DrainMainThreadQueue();
 
-        if (!_isAppPaused && _isAppFocused)
+        if (!_isAppPaused && (_isAppFocused || Application.isEditor))
         {
             _sessionElapsedSeconds += Time.unscaledDeltaTime;
         }
@@ -258,6 +260,7 @@ public class GameAdManager : MonoBehaviour
     private void OnActiveSceneChanged(Scene previousScene, Scene newScene)
     {
         _activeSceneName = newScene.name;
+        _lastCompletedDisplayLevel = -1;
 
         if (Config.IsRestrictedScene(_activeSceneName) || IsInMultiplayerContext)
         {
@@ -294,7 +297,7 @@ public class GameAdManager : MonoBehaviour
         MobileAds.SetiOSAppPauseOnBackground(Config.pauseIOSAppOnBackground);
 #endif
 
-        LogVerbose($"[AdMob] Initializing Google Mobile Ads SDK (TestAds={IsUsingTestAds}, ChildDirected={_isChildOrUnknownAge}, NPA={ShouldRequestNonPersonalizedAds()}, MaxRating={Config.maxAdContentRating})...");
+        LogVerbose($"[AdMob] Initializing Google Mobile Ads SDK (TestAds={IsUsingTestAds}, TempTestFreq={Config.IsTemporaryTestFrequencyActive}, Grace={Config.EffectiveInitialSessionGraceSeconds:F0}s, Cooldown={Config.EffectiveMinSecondsBetweenInterstitials:F0}s, Levels={Config.EffectiveMinLevelsCompletedBetweenInterstitials}, Cap={Config.EffectiveMaxInterstitialsPerSession}, ChildDirected={_isChildOrUnknownAge}, NPA={ShouldRequestNonPersonalizedAds()}, MaxRating={Config.maxAdContentRating})...");
 
         try
         {
@@ -319,9 +322,19 @@ public class GameAdManager : MonoBehaviour
                         LoadBannerAd();
                     }
 
-                    if (!AreAdsRemoved && !Config.smartPreloadInterstitials && IsOnline)
+                    if (!AreAdsRemoved && IsOnline && HasConfiguredInterstitialId())
                     {
-                        LoadInterstitialAd();
+                        if (!Config.smartPreloadInterstitials ||
+                            AdFrequencyPolicy.ShouldPreloadInterstitial(
+                                Config,
+                                AreAdsRemoved,
+                                IsInMultiplayerContext,
+                                _interstitialsShownThisSession,
+                                _levelsCompletedSinceLastInterstitial,
+                                _sessionElapsedSeconds))
+                        {
+                            LoadInterstitialAd();
+                        }
                     }
                 });
             });
@@ -917,7 +930,7 @@ public class GameAdManager : MonoBehaviour
         _lastCompletedDisplayLevel = displayLevel;
 
         _levelsCompletedSinceLastInterstitial++;
-        LogVerbose($"[AdMob] Level {displayLevel} completed. Levels since last interstitial: {_levelsCompletedSinceLastInterstitial}/{Config.minLevelsCompletedBetweenInterstitials}");
+        LogVerbose($"[AdMob] Level {displayLevel} completed | Levels={_levelsCompletedSinceLastInterstitial}/{Config.EffectiveMinLevelsCompletedBetweenInterstitials} | Session={_sessionElapsedSeconds:F1}s/{Config.EffectiveInitialSessionGraceSeconds:F1}s | Shown={_interstitialsShownThisSession}/{Config.EffectiveMaxInterstitialsPerSession} | InterstitialReady={IsInterstitialAdReady}");
 
         if (_isSdkInitialized && !_isInterstitialLoading && !IsInterstitialAdReady && IsOnline &&
             HasConfiguredInterstitialId() &&
@@ -965,17 +978,32 @@ public class GameAdManager : MonoBehaviour
     /// </summary>
     public bool TryShowInterstitialAtNaturalBreak(InterstitialBreakType breakType, Action onFinished)
     {
-        if (!CanShowInterstitialNow(out string reason, breakType))
-        {
-            LogVerbose($"[AdMob] Interstitial skipped ({breakType}): {reason}");
+        bool eligible = CanShowInterstitialNow(out string reason, breakType);
+        string cooldownStatus = _hasShownInterstitialThisSession
+            ? $"{(_sessionElapsedSeconds - _lastInterstitialTime):F1}s/{Config.EffectiveMinSecondsBetweenInterstitials:F1}s"
+            : "N/A (none shown yet)";
+        string rewardedCooldownStatus = _hasClosedRewardedAdThisSession
+            ? $"{(_sessionElapsedSeconds - _lastRewardedAdClosedTime):F1}s/{Config.EffectiveCooldownAfterRewardedAdSeconds:F1}s"
+            : "N/A";
 
+        LogVerbose(
+            $"[AdMob] Interstitial check ({breakType}) | Eligible={eligible} | Reason='{reason}' | " +
+            $"Session={_sessionElapsedSeconds:F1}s/{Config.EffectiveInitialSessionGraceSeconds:F1}s | " +
+            $"Levels={_levelsCompletedSinceLastInterstitial}/{Config.EffectiveMinLevelsCompletedBetweenInterstitials} | " +
+            $"Cooldown={cooldownStatus} | RewardedCooldown={rewardedCooldownStatus} | " +
+            $"Shown={_interstitialsShownThisSession}/{Config.EffectiveMaxInterstitialsPerSession} | " +
+            $"Ready={IsInterstitialAdReady} | Loading={_isInterstitialLoading} | Online={IsOnline} | " +
+            $"AdsRemoved={AreAdsRemoved} | Multiplayer={IsInMultiplayerContext} | TestFreq={Config.IsTemporaryTestFrequencyActive}");
+
+        if (!eligible)
+        {
             // If we only lacked a loaded ad (all caps passed), opportunistically preload for next break
             if (IsOnline && !AreAdsRemoved && !IsInMultiplayerContext &&
                 breakType == InterstitialBreakType.LevelComplete &&
                 !IsInterstitialAdReady && !_isInterstitialLoading &&
                 HasConfiguredInterstitialId() &&
-                _interstitialsShownThisSession < Config.maxInterstitialsPerSession &&
-                _levelsCompletedSinceLastInterstitial >= Config.minLevelsCompletedBetweenInterstitials)
+                _interstitialsShownThisSession < Config.EffectiveMaxInterstitialsPerSession &&
+                _levelsCompletedSinceLastInterstitial >= Config.EffectiveMinLevelsCompletedBetweenInterstitials)
             {
                 LoadInterstitialAd();
             }
@@ -992,7 +1020,7 @@ public class GameAdManager : MonoBehaviour
         if (_interstitialSafetyWatchdogCoroutine != null) StopCoroutine(_interstitialSafetyWatchdogCoroutine);
         _interstitialSafetyWatchdogCoroutine = StartCoroutine(InterstitialSafetyWatchdog(90f));
 
-        LogVerbose($"[AdMob] Presenting Interstitial Ad ({breakType})...");
+        LogVerbose($"[AdMob] Interstitial show requested ({breakType}) | Unit={GetInterstitialId()}...");
 
         try
         {
@@ -1018,7 +1046,7 @@ public class GameAdManager : MonoBehaviour
         if (AreAdsRemoved || IsInMultiplayerContext || _isInterstitialShowing)
             return;
 
-        if (_interstitialsShownThisSession >= Config.maxInterstitialsPerSession)
+        if (_interstitialsShownThisSession >= Config.EffectiveMaxInterstitialsPerSession)
             return;
 
         if (!IsOnline)
@@ -1144,7 +1172,7 @@ public class GameAdManager : MonoBehaviour
         _lastInterstitialTime = _sessionElapsedSeconds;
         _levelsCompletedSinceLastInterstitial = 0;
         _interstitialsShownThisSession++;
-        LogVerbose($"[AdMob] Interstitial count this session: {_interstitialsShownThisSession}/{Config.maxInterstitialsPerSession}");
+        LogVerbose($"[AdMob] Interstitial count this session: {_interstitialsShownThisSession}/{Config.EffectiveMaxInterstitialsPerSession}");
     }
 
     private void CleanupInterstitialAfterDismiss(bool wasShown)
@@ -1185,7 +1213,7 @@ public class GameAdManager : MonoBehaviour
     private void ScheduleInterstitialRetry()
     {
         if (AreAdsRemoved || IsInMultiplayerContext || !IsOnline) return;
-        if (_interstitialsShownThisSession >= Config.maxInterstitialsPerSession) return;
+        if (_interstitialsShownThisSession >= Config.EffectiveMaxInterstitialsPerSession) return;
         if (_interstitialRetryCoroutine != null || _isInterstitialLoading || IsInterstitialAdReady) return;
         if (_interstitialRetryCount >= Config.maxConsecutiveLoadRetries)
         {
@@ -1407,9 +1435,9 @@ public class GameAdManager : MonoBehaviour
     {
         if (!IsOnline) return;
 
-        if (!_isSdkInitialized && !_isInitializingSdk)
+        if (!_isSdkInitialized)
         {
-            InitializeMobileAds();
+            if (!_isInitializingSdk) InitializeMobileAds();
             return;
         }
 

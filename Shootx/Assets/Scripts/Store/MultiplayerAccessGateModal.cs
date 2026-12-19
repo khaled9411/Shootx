@@ -110,6 +110,7 @@ namespace Shootx.Store
             _instance = this;
 
             AutoBindExistingReferences();
+            ApplyResponsiveLayout();
             HideInstant();
         }
 
@@ -301,15 +302,47 @@ namespace Shootx.Store
         }
 
         /// <summary>
-        /// Preserved for API compatibility; does NOT alter user layout in code.
+        /// Adapts the outer ModalBox anchors to mobile safe areas (notch / home indicator)
+        /// while using ~90% of available portrait width and clamping extreme tablet widths.
+        /// Does not alter internal card layout, colors, buttons, or functionality.
         /// </summary>
         public void ApplyResponsiveLayout()
         {
-            // Intentionally no-op to protect user's manual design
+            if (modalBox == null) return;
+
+            Rect safe = Screen.safeArea;
+            float sw = Mathf.Max(1f, Screen.width);
+            float sh = Mathf.Max(1f, Screen.height);
+
+            float safeMinX = Mathf.Clamp01(safe.xMin / sw);
+            float safeMaxX = Mathf.Clamp01(safe.xMax / sw);
+            float safeMinY = Mathf.Clamp01(safe.yMin / sh);
+            float safeMaxY = Mathf.Clamp01(safe.yMax / sh);
+
+            float safeW = safeMaxX - safeMinX;
+            float safeH = safeMaxY - safeMinY;
+
+            // Use 90% of safe-area width (with tablet cap at ~0.75 aspect ratio of safe height)
+            float targetW = safeW * 0.90f;
+            float targetH = safeH * 0.88f;
+
+            // Prevent excessive horizontal stretching on wide tablets (e.g., iPad)
+            float screenAspect = sw / sh;
+            float maxWidthNorm = screenAspect > 0.62f ? (0.58f / screenAspect) * safeH : targetW;
+            targetW = Mathf.Min(targetW, Mathf.Max(0.60f, maxWidthNorm));
+
+            float centerX = (safeMinX + safeMaxX) * 0.5f;
+            float centerY = (safeMinY + safeMaxY) * 0.5f;
+
+            modalBox.anchorMin = new Vector2(centerX - targetW * 0.5f, centerY - targetH * 0.5f);
+            modalBox.anchorMax = new Vector2(centerX + targetW * 0.5f, centerY + targetH * 0.5f);
+            modalBox.anchoredPosition = Vector2.zero;
+            modalBox.sizeDelta = Vector2.zero;
         }
 
         public void Show()
         {
+            ApplyResponsiveLayout();
             RefreshUI();
             RefreshPrices();
             ClearFeedback();

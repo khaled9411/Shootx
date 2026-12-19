@@ -27,14 +27,14 @@ MonoBehaviour:
   minSecondsBetweenInterstitials: 180
   minLevelsCompletedBetweenInterstitials: 3
   maxInterstitialsPerSession: 5
-  cooldownAfterRewardedAdSeconds: 30
+  cooldownAfterRewardedAdSeconds: 60
   allowInterstitialOnLevelComplete: 1
   allowInterstitialOnLevelFail: 1
   allowInterstitialsDuringGameplay: 0
   allowInterstitialsInMultiplayer: 0
   allowInterstitialsOnLaunch: 0
   allowInterstitialsOnMenuNavigation: 1
-  allowInterstitialsOnRestart: 1
+  allowInterstitialsOnRestart: 0
   enableBanners: 0
   allowBannersDuringGameplay: 0
   allowBannersInMultiplayer: 0
@@ -44,10 +44,19 @@ MonoBehaviour:
   rewardedShowSafetyTimeoutSeconds: 120
   smartPreloadInterstitials: 1
   preloadInterstitialLevelsRemainingThreshold: 1
+  preloadGraceLeadSeconds: 30
   initialRetryDelaySeconds: 5
   maxRetryDelaySeconds: 120
   retryBackoffMultiplier: 2
   maxConsecutiveLoadRetries: 5
+  enableTemporaryTestFrequencyOverride: 0
+  testInitialSessionGraceSeconds: 3
+  testMinSecondsBetweenInterstitials: 3
+  testMinLevelsCompletedBetweenInterstitials: 1
+  testMaxInterstitialsPerSession: 10
+  testCooldownAfterRewardedAdSeconds: 3
+  testPreloadGraceLeadSeconds: 3
+  testPreloadLevelsRemainingThreshold: 1
   enforceChildDirectedTreatment: 1
   enforceUnderAgeOfConsent: 0
   maxAdContentRating: 0

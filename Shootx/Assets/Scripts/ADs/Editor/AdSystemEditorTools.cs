@@ -204,5 +204,57 @@ public static class AdSystemEditorTools
             Debug.LogError($"[AdPolicyTest] {passed} passed, {failed} FAILED.");
         }
     }
+
+    [MenuItem("Shoot-X/Ads/Enable Temporary Interstitial Test Mode")]
+    public static void EnableTemporaryTestMode()
+    {
+        var config = Resources.Load<AdSystemConfig>(AdSystemConfig.ResourcePath);
+        if (config == null) { Debug.LogError("[AdSystemEditor] AdSystemConfig.asset not found."); return; }
+
+        config.enableTemporaryTestFrequencyOverride = true;
+        config.testInitialSessionGraceSeconds = 3f;
+        config.testMinSecondsBetweenInterstitials = 3f;
+        config.testMinLevelsCompletedBetweenInterstitials = 1;
+        config.testMaxInterstitialsPerSession = 10;
+        config.testCooldownAfterRewardedAdSeconds = 3f;
+        config.testPreloadGraceLeadSeconds = 3f;
+        config.testPreloadLevelsRemainingThreshold = 1;
+        EditorUtility.SetDirty(config);
+        AssetDatabase.SaveAssets();
+        Debug.Log("<color=#ffd700><b>[AdSystemEditor] Temporary Test Mode ENABLED (Editor/Dev Builds only: 3s grace, 3s cooldown, 1 level, 10/session, Google Test Ads). Disable before release!</b></color>");
+    }
+
+    [MenuItem("Shoot-X/Ads/Disable Test Mode (Restore Production Frequency)")]
+    public static void DisableTemporaryTestMode()
+    {
+        var config = Resources.Load<AdSystemConfig>(AdSystemConfig.ResourcePath);
+        if (config == null) { Debug.LogError("[AdSystemEditor] AdSystemConfig.asset not found."); return; }
+
+        config.enableTemporaryTestFrequencyOverride = false;
+        EditorUtility.SetDirty(config);
+        AssetDatabase.SaveAssets();
+        Debug.Log("<color=#00ff66><b>[AdSystemEditor] Test Mode DISABLED — Production frequency restored (180s grace, 180s cooldown, 3 levels, 3/session).</b></color>");
+    }
+
+    [MenuItem("Shoot-X/Ads/Log Current Interstitial Diagnostics")]
+    public static void LogCurrentDiagnostics()
+    {
+        if (GameAdManager.Instance == null)
+        {
+            Debug.LogWarning("[AdSystemDiagnostics] Enter Play Mode to inspect live GameAdManager state.");
+            return;
+        }
+
+        var mgr = GameAdManager.Instance;
+        var cfg = mgr.Config;
+        bool eligible = mgr.CanShowInterstitialNow(out string reason, InterstitialBreakType.LevelComplete);
+        Debug.Log(
+            $"[AdSystemDiagnostics] SDKInit={mgr.IsSdkInitialized} | TestAds={mgr.IsUsingTestAds} | TempTestFreq={cfg.IsTemporaryTestFrequencyActive} | " +
+            $"Session={mgr.SessionElapsedSeconds:F1}s/{cfg.EffectiveInitialSessionGraceSeconds:F1}s | " +
+            $"Levels={mgr.LevelsCompletedSinceLastInterstitial}/{cfg.EffectiveMinLevelsCompletedBetweenInterstitials} | " +
+            $"Shown={mgr.InterstitialsShownThisSession}/{cfg.EffectiveMaxInterstitialsPerSession} | " +
+            $"InterstitialReady={mgr.IsInterstitialAdReady} | Online={mgr.IsOnline} | AdsRemoved={mgr.AreAdsRemoved} | Multiplayer={mgr.IsInMultiplayerContext} | " +
+            $"Eligible={eligible} | Reason='{reason}'");
+    }
 }
 #endif

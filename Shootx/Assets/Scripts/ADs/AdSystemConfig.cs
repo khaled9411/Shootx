@@ -88,10 +88,23 @@ public class AdSystemConfig : ScriptableObject
     [Tooltip("If true, interstitials are only preloaded once the player is close to being eligible, avoiding wasted launch requests.")]
     public bool smartPreloadInterstitials = true;
     [Min(0)] public int preloadInterstitialLevelsRemainingThreshold = 1;
+    [Tooltip("Seconds before initialSessionGraceSeconds ends to begin smart preloading (replaces any hardcoded 30s lead time).")]
+    [Min(0f)] public float preloadGraceLeadSeconds = 30f;
     [Min(1f)] public float initialRetryDelaySeconds = 5f;
     [Min(10f)] public float maxRetryDelaySeconds = 120f;
     [Min(1.1f)] public float retryBackoffMultiplier = 2f;
     [Min(0)] public int maxConsecutiveLoadRetries = 5;
+
+    [Header("=== Temporary Test Frequency Override (Editor / Dev Build Only) ===")]
+    [Tooltip("When TRUE in the Unity Editor or Development Builds, uses the fast test thresholds below with official Google test ads. Ignored automatically in release builds.")]
+    public bool enableTemporaryTestFrequencyOverride = false;
+    [Min(0f)] public float testInitialSessionGraceSeconds = 3f;
+    [Min(0f)] public float testMinSecondsBetweenInterstitials = 3f;
+    [Min(1)] public int testMinLevelsCompletedBetweenInterstitials = 1;
+    [Min(1)] public int testMaxInterstitialsPerSession = 10;
+    [Min(0f)] public float testCooldownAfterRewardedAdSeconds = 3f;
+    [Min(0f)] public float testPreloadGraceLeadSeconds = 3f;
+    [Min(0)] public int testPreloadLevelsRemainingThreshold = 1;
 
     [Header("=== Child Safety & Privacy (Target Audience: 9-12 and Older) ===")]
     [Tooltip("Sets TagForChildDirectedTreatment.True before SDK initialization (COPPA / Google Play Families). Mutually exclusive with enforceUnderAgeOfConsent per Google docs.")]
@@ -123,9 +136,43 @@ public class AdSystemConfig : ScriptableObject
     [Header("=== Diagnostics ===")]
     public bool enableVerboseLogs = true;
 
+    public bool IsTemporaryTestFrequencyActive
+    {
+        get
+        {
+#if UNITY_EDITOR
+            return enableTemporaryTestFrequencyOverride;
+#else
+            return Debug.isDebugBuild && enableTemporaryTestFrequencyOverride;
+#endif
+        }
+    }
+
+    public float EffectiveInitialSessionGraceSeconds =>
+        IsTemporaryTestFrequencyActive ? testInitialSessionGraceSeconds : initialSessionGraceSeconds;
+
+    public float EffectiveMinSecondsBetweenInterstitials =>
+        IsTemporaryTestFrequencyActive ? testMinSecondsBetweenInterstitials : minSecondsBetweenInterstitials;
+
+    public int EffectiveMinLevelsCompletedBetweenInterstitials =>
+        IsTemporaryTestFrequencyActive ? testMinLevelsCompletedBetweenInterstitials : minLevelsCompletedBetweenInterstitials;
+
+    public int EffectiveMaxInterstitialsPerSession =>
+        IsTemporaryTestFrequencyActive ? testMaxInterstitialsPerSession : maxInterstitialsPerSession;
+
+    public float EffectiveCooldownAfterRewardedAdSeconds =>
+        IsTemporaryTestFrequencyActive ? testCooldownAfterRewardedAdSeconds : cooldownAfterRewardedAdSeconds;
+
+    public float EffectivePreloadGraceLeadSeconds =>
+        IsTemporaryTestFrequencyActive ? testPreloadGraceLeadSeconds : preloadGraceLeadSeconds;
+
+    public int EffectivePreloadLevelsRemainingThreshold =>
+        IsTemporaryTestFrequencyActive ? testPreloadLevelsRemainingThreshold : preloadInterstitialLevelsRemainingThreshold;
+
     public bool ShouldUseTestAds()
     {
         if (forceTestAdsInAllBuilds) return true;
+        if (IsTemporaryTestFrequencyActive) return true;
 #if UNITY_EDITOR
         if (useTestAdsInEditor) return true;
 #endif
@@ -166,6 +213,9 @@ public class AdSystemConfig : ScriptableObject
 
         if (enforceChildDirectedTreatment && enforceUnderAgeOfConsent)
             warnings.Add("Both enforceChildDirectedTreatment (TFCD) and enforceUnderAgeOfConsent (TFUA) are TRUE. Per Google docs, they must NOT be set true simultaneously; TFCD takes precedence.");
+
+        if (enableTemporaryTestFrequencyOverride)
+            warnings.Add("enableTemporaryTestFrequencyOverride is TRUE (active in Editor & Development Builds only; ignored in release builds). Disable after QA testing.");
 
         if (forceTestAdsInAllBuilds)
             warnings.Add("forceTestAdsInAllBuilds is TRUE. Disable before publishing a production store build.");

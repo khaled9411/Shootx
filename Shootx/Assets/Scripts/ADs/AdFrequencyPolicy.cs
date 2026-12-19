@@ -130,35 +130,40 @@ public static class AdFrequencyPolicy
                 break;
         }
 
-        if (input.InterstitialsShownThisSession >= config.maxInterstitialsPerSession)
+        int maxPerSession = config.EffectiveMaxInterstitialsPerSession;
+        if (input.InterstitialsShownThisSession >= maxPerSession)
         {
-            reason = $"Session cap reached ({input.InterstitialsShownThisSession}/{config.maxInterstitialsPerSession}).";
+            reason = $"Session cap reached ({input.InterstitialsShownThisSession}/{maxPerSession}).";
             return false;
         }
 
-        if (input.SessionElapsedSeconds < config.initialSessionGraceSeconds)
+        float graceSeconds = config.EffectiveInitialSessionGraceSeconds;
+        if (input.SessionElapsedSeconds < graceSeconds)
         {
-            reason = $"Initial session grace period active ({input.SessionElapsedSeconds:F0}s / {config.initialSessionGraceSeconds:F0}s).";
+            reason = $"Initial session grace period active ({input.SessionElapsedSeconds:F1}s / {graceSeconds:F1}s).";
             return false;
         }
 
+        float minInterval = config.EffectiveMinSecondsBetweenInterstitials;
         if (input.HasShownInterstitialThisSession &&
-            input.SecondsSinceLastInterstitial < config.minSecondsBetweenInterstitials)
+            input.SecondsSinceLastInterstitial < minInterval)
         {
-            reason = $"Interstitial cooldown active ({input.SecondsSinceLastInterstitial:F0}s / {config.minSecondsBetweenInterstitials:F0}s).";
+            reason = $"Interstitial cooldown active ({input.SecondsSinceLastInterstitial:F1}s / {minInterval:F1}s).";
             return false;
         }
 
+        float postRewardedCooldown = config.EffectiveCooldownAfterRewardedAdSeconds;
         if (input.HasClosedRewardedAdThisSession &&
-            input.SecondsSinceLastRewardedAd < config.cooldownAfterRewardedAdSeconds)
+            input.SecondsSinceLastRewardedAd < postRewardedCooldown)
         {
-            reason = $"Post-rewarded-ad cooldown active ({input.SecondsSinceLastRewardedAd:F0}s / {config.cooldownAfterRewardedAdSeconds:F0}s).";
+            reason = $"Post-rewarded-ad cooldown active ({input.SecondsSinceLastRewardedAd:F1}s / {postRewardedCooldown:F1}s).";
             return false;
         }
 
-        if (input.LevelsCompletedSinceLastInterstitial < config.minLevelsCompletedBetweenInterstitials)
+        int minLevels = config.EffectiveMinLevelsCompletedBetweenInterstitials;
+        if (input.LevelsCompletedSinceLastInterstitial < minLevels)
         {
-            reason = $"Not enough completed levels ({input.LevelsCompletedSinceLastInterstitial}/{config.minLevelsCompletedBetweenInterstitials}).";
+            reason = $"Not enough completed levels ({input.LevelsCompletedSinceLastInterstitial}/{minLevels}).";
             return false;
         }
 
@@ -192,15 +197,21 @@ public static class AdFrequencyPolicy
         if (!config.allowInterstitialOnLevelComplete && !config.allowInterstitialOnLevelFail)
             return false;
 
-        if (interstitialsShownThisSession >= config.maxInterstitialsPerSession)
+        if (interstitialsShownThisSession >= config.EffectiveMaxInterstitialsPerSession)
             return false;
 
         if (!config.smartPreloadInterstitials)
             return true;
 
-        int levelTrigger = Mathf.Max(0, config.minLevelsCompletedBetweenInterstitials - config.preloadInterstitialLevelsRemainingThreshold);
+        int minLevels = config.EffectiveMinLevelsCompletedBetweenInterstitials;
+        int levelThreshold = config.EffectivePreloadLevelsRemainingThreshold;
+        int levelTrigger = Mathf.Max(0, minLevels - levelThreshold);
+        float graceSeconds = config.EffectiveInitialSessionGraceSeconds;
+        float graceLead = config.EffectivePreloadGraceLeadSeconds;
+        float graceTrigger = Mathf.Max(0f, graceSeconds - graceLead);
+
         bool closeToLevelThreshold = levelsCompletedSinceLastInterstitial >= levelTrigger;
-        bool closeToGraceEnd = sessionElapsedSeconds >= Mathf.Max(0f, config.initialSessionGraceSeconds - 30f);
+        bool closeToGraceEnd = sessionElapsedSeconds >= graceTrigger;
 
         return closeToLevelThreshold && closeToGraceEnd;
     }
