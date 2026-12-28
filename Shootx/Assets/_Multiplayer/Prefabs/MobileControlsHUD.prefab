@@ -360,7 +360,11 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+<<<<<<< HEAD
   - {fileID: 8357568713877675119}
+=======
+  - {fileID: 2880671960423717728}
+>>>>>>> parent of 01d38875 (new online UI and fix ADs)
   m_Father: {fileID: 4000001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0}
@@ -381,11 +385,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AimFireJoystick
   inputReader: {fileID: 11400000, guid: d94455c26146db442b8d188b37cf45f9, type: 2}
+<<<<<<< HEAD
   backgroundRect: {fileID: 8357568713877675119}
   handleRect: {fileID: 7144759221328268267}
   armedIndicatorRect: {fileID: 402001}
   handleImage: {fileID: 7583774587748928657}
   backgroundImage: {fileID: 6945808040143725659}
+=======
+  backgroundRect: {fileID: 2880671960423717728}
+  handleRect: {fileID: 4606127170051185543}
+  armedIndicatorRect: {fileID: 402001}
+  handleImage: {fileID: 5698564426820326753}
+  backgroundImage: {fileID: 2228379865757889480}
+>>>>>>> parent of 01d38875 (new online UI and fix ADs)
   armedIndicatorImage: {fileID: 402003}
   armingThreshold: 0.9
   disarmThreshold: 0.75
@@ -426,7 +438,11 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
+<<<<<<< HEAD
   m_Father: {fileID: 8357568713877675119}
+=======
+  m_Father: {fileID: 2880671960423717728}
+>>>>>>> parent of 01d38875 (new online UI and fix ADs)
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
@@ -1071,7 +1087,11 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 400, y: 600}
   m_Pivot: {x: 1, y: 0}
+<<<<<<< HEAD
 --- !u!1 &1293723770208125876
+=======
+--- !u!1 &6002634927452279472
+>>>>>>> parent of 01d38875 (new online UI and fix ADs)
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1079,9 +1099,15 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
+<<<<<<< HEAD
   - component: {fileID: 7144759221328268267}
   - component: {fileID: 8098750265840473710}
   - component: {fileID: 7583774587748928657}
+=======
+  - component: {fileID: 4606127170051185543}
+  - component: {fileID: 9186085291463998058}
+  - component: {fileID: 5698564426820326753}
+>>>>>>> parent of 01d38875 (new online UI and fix ADs)
   m_Layer: 0
   m_Name: JoystickHandle
   m_TagString: Untagged
@@ -1089,40 +1115,66 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+<<<<<<< HEAD
 --- !u!224 &7144759221328268267
+=======
+--- !u!224 &4606127170051185543
+>>>>>>> parent of 01d38875 (new online UI and fix ADs)
 RectTransform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
+<<<<<<< HEAD
   m_GameObject: {fileID: 1293723770208125876}
+=======
+  m_GameObject: {fileID: 6002634927452279472}
+>>>>>>> parent of 01d38875 (new online UI and fix ADs)
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
+<<<<<<< HEAD
   m_Father: {fileID: 8357568713877675119}
+=======
+  m_Father: {fileID: 2880671960423717728}
+>>>>>>> parent of 01d38875 (new online UI and fix ADs)
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 105, y: 105}
   m_Pivot: {x: 0.5, y: 0.5}
+<<<<<<< HEAD
 --- !u!222 &8098750265840473710
+=======
+--- !u!222 &9186085291463998058
+>>>>>>> parent of 01d38875 (new online UI and fix ADs)
 CanvasRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
+<<<<<<< HEAD
   m_GameObject: {fileID: 1293723770208125876}
   m_CullTransparentMesh: 1
 --- !u!114 &7583774587748928657
+=======
+  m_GameObject: {fileID: 6002634927452279472}
+  m_CullTransparentMesh: 1
+--- !u!114 &5698564426820326753
+>>>>>>> parent of 01d38875 (new online UI and fix ADs)
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
+<<<<<<< HEAD
   m_GameObject: {fileID: 1293723770208125876}
+=======
+  m_GameObject: {fileID: 6002634927452279472}
+>>>>>>> parent of 01d38875 (new online UI and fix ADs)
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
@@ -1146,7 +1198,11 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+<<<<<<< HEAD
 --- !u!1 &3661844492636229316
+=======
+--- !u!1 &8933972327752880332
+>>>>>>> parent of 01d38875 (new online UI and fix ADs)
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1154,9 +1210,15 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
+<<<<<<< HEAD
   - component: {fileID: 8357568713877675119}
   - component: {fileID: 3571848711156290082}
   - component: {fileID: 6945808040143725659}
+=======
+  - component: {fileID: 2880671960423717728}
+  - component: {fileID: 1650240854813540464}
+  - component: {fileID: 2228379865757889480}
+>>>>>>> parent of 01d38875 (new online UI and fix ADs)
   m_Layer: 0
   m_Name: JoystickBackground
   m_TagString: Untagged
@@ -1164,20 +1226,32 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+<<<<<<< HEAD
 --- !u!224 &8357568713877675119
+=======
+--- !u!224 &2880671960423717728
+>>>>>>> parent of 01d38875 (new online UI and fix ADs)
 RectTransform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
+<<<<<<< HEAD
   m_GameObject: {fileID: 3661844492636229316}
+=======
+  m_GameObject: {fileID: 8933972327752880332}
+>>>>>>> parent of 01d38875 (new online UI and fix ADs)
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 402001}
+<<<<<<< HEAD
   - {fileID: 7144759221328268267}
+=======
+  - {fileID: 4606127170051185543}
+>>>>>>> parent of 01d38875 (new online UI and fix ADs)
   m_Father: {fileID: 400001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -1185,21 +1259,35 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+<<<<<<< HEAD
 --- !u!222 &3571848711156290082
+=======
+--- !u!222 &1650240854813540464
+>>>>>>> parent of 01d38875 (new online UI and fix ADs)
 CanvasRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
+<<<<<<< HEAD
   m_GameObject: {fileID: 3661844492636229316}
   m_CullTransparentMesh: 1
 --- !u!114 &6945808040143725659
+=======
+  m_GameObject: {fileID: 8933972327752880332}
+  m_CullTransparentMesh: 1
+--- !u!114 &2228379865757889480
+>>>>>>> parent of 01d38875 (new online UI and fix ADs)
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
+<<<<<<< HEAD
   m_GameObject: {fileID: 3661844492636229316}
+=======
+  m_GameObject: {fileID: 8933972327752880332}
+>>>>>>> parent of 01d38875 (new online UI and fix ADs)
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
