@@ -181,6 +181,7 @@ public class LevelLoader : MonoBehaviour
         }
 
         LevelStateManager.SaveWin(_currentDisplayLevel);
+        GameAdManager.Instance?.NotifyLevelCompleted(_currentDisplayLevel);
         LeaderboardManager.Instance?.UpdatePlayerLevel(_currentDisplayLevel);
         int earnedReward = 50; if (GameDataManager.Instance != null) { earnedReward = GameDataManager.Instance.CalculateLevelReward(_currentDisplayLevel); } UIManager.Instance?.ShowWinScreen(earnedReward);
 

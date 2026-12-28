@@ -91,6 +91,7 @@ namespace Shootx.Store
         private Tween _feedbackTween;
         private float _timerTick = 0f;
         private bool _isAdLoading = false;
+        private Coroutine _adModalWatchdogCoroutine = null;
 
         // ===================================================================
         #endregion
@@ -109,6 +110,7 @@ namespace Shootx.Store
             _instance = this;
 
             AutoBindExistingReferences();
+            ApplyResponsiveLayout();
             HideInstant();
         }
 
@@ -142,20 +144,32 @@ namespace Shootx.Store
         private void OnDisable()
         {
             _isAdLoading = false;
+            _adModalWatchdogCoroutine = null;
             ShowLoading(false);
             StopAllCoroutines();
         }
 
         private void HandleAdOpened()
         {
-            // Dismiss loading indicator as soon as the full-screen ad covers the screen
+            // Cancel load watchdog as soon as the full-screen ad opens so it doesn't fire behind the ad
+            StopAdModalWatchdog();
             ShowLoading(false);
         }
 
         private void HandleAdClosed()
         {
+            StopAdModalWatchdog();
             _isAdLoading = false;
             ShowLoading(false);
+        }
+
+        private void StopAdModalWatchdog()
+        {
+            if (_adModalWatchdogCoroutine != null)
+            {
+                StopCoroutine(_adModalWatchdogCoroutine);
+                _adModalWatchdogCoroutine = null;
+            }
         }
 
         private void Update()
@@ -288,15 +302,47 @@ namespace Shootx.Store
         }
 
         /// <summary>
-        /// Preserved for API compatibility; does NOT alter user layout in code.
+        /// Adapts the outer ModalBox anchors to mobile safe areas (notch / home indicator)
+        /// while using ~90% of available portrait width and clamping extreme tablet widths.
+        /// Does not alter internal card layout, colors, buttons, or functionality.
         /// </summary>
         public void ApplyResponsiveLayout()
         {
-            // Intentionally no-op to protect user's manual design
+            if (modalBox == null) return;
+
+            Rect safe = Screen.safeArea;
+            float sw = Mathf.Max(1f, Screen.width);
+            float sh = Mathf.Max(1f, Screen.height);
+
+            float safeMinX = Mathf.Clamp01(safe.xMin / sw);
+            float safeMaxX = Mathf.Clamp01(safe.xMax / sw);
+            float safeMinY = Mathf.Clamp01(safe.yMin / sh);
+            float safeMaxY = Mathf.Clamp01(safe.yMax / sh);
+
+            float safeW = safeMaxX - safeMinX;
+            float safeH = safeMaxY - safeMinY;
+
+            // Use 90% of safe-area width (with tablet cap at ~0.75 aspect ratio of safe height)
+            float targetW = safeW * 0.90f;
+            float targetH = safeH * 0.88f;
+
+            // Prevent excessive horizontal stretching on wide tablets (e.g., iPad)
+            float screenAspect = sw / sh;
+            float maxWidthNorm = screenAspect > 0.62f ? (0.58f / screenAspect) * safeH : targetW;
+            targetW = Mathf.Min(targetW, Mathf.Max(0.60f, maxWidthNorm));
+
+            float centerX = (safeMinX + safeMaxX) * 0.5f;
+            float centerY = (safeMinY + safeMaxY) * 0.5f;
+
+            modalBox.anchorMin = new Vector2(centerX - targetW * 0.5f, centerY - targetH * 0.5f);
+            modalBox.anchorMax = new Vector2(centerX + targetW * 0.5f, centerY + targetH * 0.5f);
+            modalBox.anchoredPosition = Vector2.zero;
+            modalBox.sizeDelta = Vector2.zero;
         }
 
         public void Show()
         {
+            ApplyResponsiveLayout();
             RefreshUI();
             RefreshPrices();
             ClearFeedback();
@@ -503,10 +549,12 @@ namespace Shootx.Store
             ShowLoading(true, "Loading rewarded video ad...");
             SetFeedback("Preparing ad presentation...");
 
-            StartCoroutine(AdModalWatchdogCoroutine(15f));
+            StopAdModalWatchdog();
+            _adModalWatchdogCoroutine = StartCoroutine(AdModalWatchdogCoroutine(15f));
 
             accessMgr.RequestRewardedAdAccess(success =>
             {
+                StopAdModalWatchdog();
                 _isAdLoading = false;
                 ShowLoading(false);
                 if (success)
@@ -524,6 +572,7 @@ namespace Shootx.Store
         private System.Collections.IEnumerator AdModalWatchdogCoroutine(float timeoutSeconds)
         {
             yield return new WaitForSecondsRealtime(timeoutSeconds);
+            _adModalWatchdogCoroutine = null;
             if (_isAdLoading)
             {
                 Debug.LogWarning($"[MultiplayerAccessModal] Ad loading watchdog expired after {timeoutSeconds}s. Releasing loading UI.");
